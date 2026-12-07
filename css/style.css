@@ -1,0 +1,336 @@
+/* General styles */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F3F6FA;
+    color: #26384A;
+    min-height: 100vh;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+
+/* Header */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 50px;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E5EAF0;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 700;
+    color: #3979B9;
+    letter-spacing: -1px;
+}
+
+.refresh-button {
+    padding: 11px 20px;
+    background-color: #EAF2FA;
+    color: #3979B9;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .refresh-button:hover {
+        background-color: #DCEAF7;
+    }
+
+
+/* Main layout */
+
+.main-container {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 30px;
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 50px;
+}
+
+
+/* Cities sidebar */
+
+.cities-sidebar {
+    background-color: #FFFFFF;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(40, 65, 90, 0.04);
+    height: fit-content;
+}
+
+    .cities-sidebar h2 {
+        font-size: 18px;
+        margin-bottom: 22px;
+    }
+
+.cities-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.city-button {
+    width: 100%;
+    padding: 13px 12px;
+    text-align: left;
+    background-color: transparent;
+    color: #526579;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+    .city-button:hover {
+        background-color: #F3F6FA;
+    }
+
+    .city-button.active {
+        background-color: #EAF2FA;
+        color: #3979B9;
+        font-weight: 600;
+    }
+
+.add-city-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #FFFFFF;
+    color: #3979B9;
+    border: 1px dashed #A9C6E0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .add-city-button:hover {
+        background-color: #F3F7FB;
+    }
+
+
+/* Weather content */
+
+.weather-content {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+
+/* Current weather */
+
+.current-weather {
+    background: linear-gradient(135deg, #DCEAF7, #EDF4FA);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(40, 65, 90, 0.04);
+}
+
+.weather-heading h2 {
+    font-size: 24px;
+    color: #263F59;
+    margin-bottom: 8px;
+}
+
+.weather-heading p {
+    color: #71869A;
+    font-size: 14px;
+}
+
+.current-weather-info {
+    margin: 35px 0;
+}
+
+.temperature span {
+    display: block;
+    font-size: 76px;
+    font-weight: 600;
+    color: #294D70;
+    letter-spacing: -3px;
+}
+
+.temperature p {
+    margin-top: 5px;
+    color: #526F89;
+    font-size: 17px;
+}
+
+.weather-details {
+    display: flex;
+    gap: 35px;
+    padding-top: 20px;
+    border-top: 1px solid #C7D9E8;
+}
+
+.weather-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .weather-detail span:first-child {
+        color: #71869A;
+        font-size: 13px;
+    }
+
+    .weather-detail span:last-child {
+        color: #294D70;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+
+/* Three-day forecast */
+
+.forecast-section {
+    background-color: #FFFFFF;
+    padding: 28px;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(40, 65, 90, 0.04);
+}
+
+    .forecast-section h2 {
+        font-size: 20px;
+        margin-bottom: 22px;
+    }
+
+.forecast-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.forecast-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 12px;
+    background-color: #F5F8FB;
+    border-radius: 14px;
+}
+
+    .forecast-day h3 {
+        color: #526579;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+.forecast-icon {
+    font-size: 30px;
+    color: #3979B9;
+}
+
+.forecast-day p {
+    color: #294D70;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.forecast-day > span:last-child {
+    color: #8A9AAA;
+    font-size: 14px;
+}
+
+
+/* Add city dialog */
+
+.city-dialog {
+    width: 90%;
+    max-width: 420px;
+    margin: auto;
+    padding: 30px;
+    border: none;
+    border-radius: 18px;
+    background-color: #FFFFFF;
+    box-shadow: 0 10px 40px rgba(30, 50, 70, 0.15);
+}
+
+    .city-dialog::backdrop {
+        background-color: rgba(30, 45, 60, 0.45);
+    }
+
+    .city-dialog h2 {
+        margin-bottom: 22px;
+        font-size: 21px;
+    }
+
+    .city-dialog label {
+        display: block;
+        margin-bottom: 9px;
+        color: #526579;
+        font-size: 14px;
+    }
+
+    .city-dialog input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #DCE4EC;
+        border-radius: 9px;
+        outline: none;
+        font-size: 14px;
+    }
+
+        .city-dialog input:focus {
+            border-color: #659ACB;
+        }
+
+.city-suggestions {
+    list-style: none;
+    margin-top: 8px;
+}
+
+.form-error {
+    min-height: 18px;
+    margin-top: 8px;
+    color: #D34E4E;
+    font-size: 13px;
+}
+
+.dialog-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+    .dialog-buttons button {
+        flex: 1;
+        padding: 11px;
+        border-radius: 9px;
+        background-color: #3979B9;
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .dialog-buttons button:hover {
+            background-color: #2E659B;
+        }
+
+        .dialog-buttons button:last-child {
+            background-color: #EDF1F5;
+            color: #526579;
+        }
+
+            .dialog-buttons button:last-child:hover {
+                background-color: #E0E7EE;
+            }

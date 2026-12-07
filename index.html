@@ -9,5 +9,123 @@
 </head>
 <body>
 
+    <!-- Header -->
+    <header class="header">
+        <h1 class="logo">meteo</h1>
+
+        <button class="refresh-button" id="refresh-button" type="button">
+            Обновить
+        </button>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-container">
+
+        <!-- Cities sidebar -->
+        <aside class="cities-sidebar">
+            <h2>Мои города</h2>
+
+            <ul class="cities-list" id="cities-list">
+                <li class="city-item">
+                    <button class="city-button active" type="button">
+                        Текущее местоположение
+                    </button>
+                </li>
+            </ul>
+
+            <button class="add-city-button" id="add-city-button" type="button">
+                + Добавить город
+            </button>
+        </aside>
+
+        <!-- Weather content -->
+        <section class="weather-content">
+
+            <!-- Current weather -->
+            <section class="current-weather">
+                <div class="weather-heading">
+                    <h2 id="city-name">Текущее местоположение</h2>
+                    <p id="current-date"></p>
+                </div>
+
+                <div class="current-weather-info">
+                    <div class="temperature">
+                        <span id="current-temperature">--°</span>
+                        <p id="weather-description">Загрузка погоды...</p>
+                    </div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="weather-detail">
+                        <span>Ощущается как</span>
+                        <span id="feels-like">--°</span>
+                    </div>
+
+                    <div class="weather-detail">
+                        <span>Ветер</span>
+                        <span id="wind-speed">-- м/с</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Three-day forecast -->
+            <section class="forecast-section">
+                <h2>Прогноз на 3 дня</h2>
+
+                <div class="forecast-list" id="forecast-list">
+
+                    <article class="forecast-day">
+                        <h3>Сегодня</h3>
+                        <span class="forecast-icon">—</span>
+                        <p>--°</p>
+                        <span>--°</span>
+                    </article>
+
+                    <article class="forecast-day">
+                        <h3>Завтра</h3>
+                        <span class="forecast-icon">—</span>
+                        <p>--°</p>
+                        <span>--°</span>
+                    </article>
+
+                    <article class="forecast-day">
+                        <h3>Послезавтра</h3>
+                        <span class="forecast-icon">—</span>
+                        <p>--°</p>
+                        <span>--°</span>
+                    </article>
+
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <!-- Add city dialog -->
+    <dialog class="city-dialog" id="city-dialog">
+        <form id="city-form">
+            <h2>Добавить город</h2>
+
+            <label for="city-input">Название города</label>
+
+            <input type="text"
+                   id="city-input"
+                   placeholder="Введите название города"
+                   autocomplete="off">
+
+            <ul class="city-suggestions" id="city-suggestions"></ul>
+
+            <p class="form-error" id="form-error"></p>
+
+            <div class="dialog-buttons">
+                <button type="submit">Добавить</button>
+                <button type="button" id="close-dialog-button">
+                    Отмена
+                </button>
+            </div>
+        </form>
+    </dialog>
+
 </body>
 </html>

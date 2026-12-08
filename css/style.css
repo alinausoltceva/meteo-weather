@@ -334,3 +334,190 @@ button {
             .dialog-buttons button:last-child:hover {
                 background-color: #E0E7EE;
             }
+
+
+/* Responsive layout */
+
+/* Tablets */
+
+@media (max-width: 900px) {
+    .header {
+        padding: 20px 30px;
+    }
+
+    .main-container {
+        grid-template-columns: 220px 1fr;
+        gap: 20px;
+        margin: 30px auto;
+        padding: 0 30px;
+    }
+
+    .cities-sidebar {
+        padding: 20px;
+    }
+
+    .current-weather {
+        padding: 28px;
+    }
+
+    .temperature span {
+        font-size: 64px;
+    }
+
+    .forecast-section {
+        padding: 22px;
+    }
+
+    .forecast-list {
+        gap: 10px;
+    }
+
+    .forecast-day {
+        padding: 18px 8px;
+    }
+}
+
+
+/* Mobile devices */
+
+@media (max-width: 650px) {
+    .header {
+        padding: 18px 20px;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .main-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    .cities-sidebar {
+        padding: 20px;
+    }
+
+        .cities-sidebar h2 {
+            margin-bottom: 15px;
+        }
+
+    .cities-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .city-item {
+        flex: 1 1 auto;
+    }
+
+    .city-button {
+        text-align: center;
+    }
+
+    .add-city-button {
+        margin-top: 15px;
+    }
+
+    .weather-content {
+        gap: 20px;
+    }
+
+    .current-weather {
+        padding: 25px 20px;
+    }
+
+    .weather-heading h2 {
+        font-size: 21px;
+    }
+
+    .current-weather-info {
+        margin: 25px 0;
+    }
+
+    .temperature span {
+        font-size: 60px;
+    }
+
+    .weather-details {
+        gap: 25px;
+    }
+
+    .forecast-section {
+        padding: 22px 15px;
+    }
+
+        .forecast-section h2 {
+            font-size: 18px;
+        }
+
+    .forecast-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .forecast-day {
+        padding: 15px 5px;
+        gap: 10px;
+    }
+
+        .forecast-day h3 {
+            font-size: 12px;
+        }
+
+        .forecast-day p {
+            font-size: 20px;
+        }
+
+        .forecast-day > span:last-child {
+            font-size: 12px;
+        }
+
+    .forecast-icon {
+        font-size: 25px;
+    }
+
+    .city-dialog {
+        padding: 25px 20px;
+    }
+}
+
+
+/* Small mobile devices */
+
+@media (max-width: 380px) {
+    .header {
+        padding: 15px;
+    }
+
+    .main-container {
+        padding: 0 10px;
+    }
+
+    .refresh-button {
+        padding: 9px 13px;
+        font-size: 13px;
+    }
+
+    .weather-details {
+        gap: 15px;
+    }
+
+    .forecast-list {
+        grid-template-columns: 1fr;
+    }
+
+    .forecast-day {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        width: 100%;
+        text-align: left;
+        padding: 15px;
+    }
+
+        .forecast-day h3 {
+            font-size: 13px;
+        }
+}

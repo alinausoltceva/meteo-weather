@@ -49,6 +49,10 @@
                 </div>
 
                 <div class="current-weather-info">
+                    <span class="current-weather-icon" id="current-weather-icon">
+                        —
+                    </span>
+
                     <div class="temperature">
                         <span id="current-temperature">--°</span>
                         <p id="weather-description">Загрузка погоды...</p>
@@ -102,24 +106,27 @@
 
     </main>
 
-    <!-- Add city dialog -->
+
+    <!-- City selection dialog -->
     <dialog class="city-dialog" id="city-dialog">
         <form id="city-form">
-            <h2>Добавить город</h2>
+            <h2 id="dialog-title">Выберите город</h2>
 
             <label for="city-input">Название города</label>
 
             <input type="text"
                    id="city-input"
-                   placeholder="Введите название города"
-                   autocomplete="off">
+                   placeholder="Например, Москва"
+                   autocomplete="off"
+                   required>
 
             <ul class="city-suggestions" id="city-suggestions"></ul>
 
             <p class="form-error" id="form-error"></p>
 
             <div class="dialog-buttons">
-                <button type="submit">Добавить</button>
+                <button type="submit">Выбрать город</button>
+
                 <button type="button" id="close-dialog-button">
                     Отмена
                 </button>

@@ -22,29 +22,26 @@ async function getWeatherForecast(latitude, longitude) {
     const params = new URLSearchParams({
         latitude: latitude,
         longitude: longitude,
-
         current: [
             "temperature_2m",
             "apparent_temperature",
             "wind_speed_10m",
             "weather_code"
         ].join(","),
-
         daily: [
             "weather_code",
             "temperature_2m_max",
             "temperature_2m_min"
         ].join(","),
-
         forecast_days: "3",
         timezone: "auto",
         wind_speed_unit: "ms"
     });
 
-    const url = `${WEATHER_API_URL}?${params}`;
-
     try {
-        const response = await fetch(url);
+        const response = await fetch(
+            `${WEATHER_API_URL}?${params}`
+        );
 
         if (!response.ok) {
             throw new Error(`Ошибка API: ${response.status}`);
@@ -133,7 +130,6 @@ function getWeatherInfo(code) {
 
 function formatForecastDate(dateString) {
     const [year, month, day] = dateString.split("-").map(Number);
-
     const date = new Date(year, month - 1, day);
 
     return date.toLocaleDateString("ru-RU", {
@@ -161,6 +157,7 @@ function processWeatherData(data) {
     const currentInfo = getWeatherInfo(data.current.weather_code);
 
     const current = {
+        time: data.current.time,
         temperature: data.current.temperature_2m,
         feelsLike: data.current.apparent_temperature,
         windSpeed: data.current.wind_speed_10m,
@@ -169,16 +166,16 @@ function processWeatherData(data) {
         icon: currentInfo.icon
     };
 
+    const dayLabels = [
+        "Сегодня",
+        "Завтра",
+        "Послезавтра"
+    ];
+
     const forecast = data.daily.time.map((date, index) => {
         const weatherInfo = getWeatherInfo(
             data.daily.weather_code[index]
         );
-
-        const dayLabels = [
-            "Сегодня",
-            "Завтра",
-            "Послезавтра"
-        ];
 
         return {
             date: date,
@@ -251,8 +248,6 @@ function getCurrentLocation() {
 
 /* Manual city selection */
 
-/* Search for a city using Open-Meteo Geocoding API */
-
 async function searchCity(cityName) {
     const params = new URLSearchParams({
         name: cityName,
@@ -284,7 +279,7 @@ async function searchCity(cityName) {
 }
 
 
-/* Application initialization */
+/* HTML elements */
 
 let currentLocation = null;
 let currentWeather = null;
@@ -294,10 +289,90 @@ const cityForm = document.getElementById("city-form");
 const cityInput = document.getElementById("city-input");
 const formError = document.getElementById("form-error");
 const closeDialogButton = document.getElementById("close-dialog-button");
+
 const cityNameElement = document.getElementById("city-name");
+const currentDateElement = document.getElementById("current-date");
+const currentTemperatureElement = document.getElementById("current-temperature");
+const weatherDescriptionElement = document.getElementById("weather-description");
+const currentWeatherIconElement = document.getElementById("current-weather-icon");
+const feelsLikeElement = document.getElementById("feels-like");
+const windSpeedElement = document.getElementById("wind-speed");
+const forecastListElement = document.getElementById("forecast-list");
 
 
-/* Open the city selection dialog */
+/* Weather display */
+
+/* Display current weather and forecast on the page */
+
+function displayWeather(weather, location) {
+    const current = weather.current;
+
+    cityNameElement.textContent = location.name;
+
+    currentTemperatureElement.textContent =
+        `${Math.round(current.temperature)}°`;
+
+    weatherDescriptionElement.textContent = current.description;
+    currentWeatherIconElement.textContent = current.icon;
+
+    feelsLikeElement.textContent =
+        `${Math.round(current.feelsLike)}°`;
+
+    windSpeedElement.textContent =
+        `${current.windSpeed.toFixed(1)} м/с`;
+
+    const [year, month, day] = current.time
+        .split("T")[0]
+        .split("-")
+        .map(Number);
+
+    currentDateElement.textContent = new Date(
+        year,
+        month - 1,
+        day
+    ).toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+    });
+
+    while (forecastListElement.firstChild) {
+        forecastListElement.removeChild(forecastListElement.firstChild);
+    }
+
+    weather.forecast.forEach((day) => {
+        const article = document.createElement("article");
+        article.className = "forecast-day";
+
+        const heading = document.createElement("h3");
+        heading.textContent = day.dayLabel;
+
+        const icon = document.createElement("span");
+        icon.className = "forecast-icon";
+        icon.textContent = day.icon;
+        icon.title = day.description;
+
+        const maxTemperature = document.createElement("p");
+        maxTemperature.textContent =
+            `${Math.round(day.temperatureMax)}°`;
+
+        const minTemperature = document.createElement("span");
+        minTemperature.textContent =
+            `${Math.round(day.temperatureMin)}°`;
+
+        article.append(
+            heading,
+            icon,
+            maxTemperature,
+            minTemperature
+        );
+
+        forecastListElement.appendChild(article);
+    });
+}
+
+
+/* Dialog */
 
 function openCityDialog(message = "") {
     formError.textContent = message;
@@ -311,39 +386,34 @@ function openCityDialog(message = "") {
 }
 
 
-/* Load weather for the selected location */
+/* Load weather */
 
 async function loadWeatherForLocation(location) {
     try {
-        currentLocation = location;
-
         const data = await getWeatherForecast(
             location.latitude,
             location.longitude
         );
 
         currentWeather = processWeatherData(data);
+        currentLocation = location;
+
+        displayWeather(currentWeather, currentLocation);
 
         console.log("Выбранное местоположение:", currentLocation);
         console.log("Обработанные погодные данные:", currentWeather);
 
-        if (cityNameElement) {
-            cityNameElement.textContent = location.name;
-        }
-
     } catch (error) {
         console.error("Не удалось загрузить погоду:", error);
 
-        if (cityDialog && !cityDialog.open) {
-            openCityDialog("Не удалось загрузить погоду. Выберите город вручную.");
-        } else {
-            formError.textContent = "Не удалось загрузить погоду. Попробуйте ещё раз.";
-        }
+        openCityDialog(
+            "Не удалось загрузить погоду. Попробуйте выбрать город ещё раз."
+        );
     }
 }
 
 
-/* Handle manual city selection */
+/* Handle city selection */
 
 cityForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -386,14 +456,14 @@ cityForm.addEventListener("submit", async (event) => {
 });
 
 
-/* Close the dialog */
+/* Close dialog */
 
 closeDialogButton.addEventListener("click", () => {
     cityDialog.close();
 });
 
 
-/* Start the application */
+/* Application initialization */
 
 async function initializeApp() {
     try {

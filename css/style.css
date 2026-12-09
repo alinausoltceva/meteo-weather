@@ -521,3 +521,43 @@ button {
             font-size: 13px;
         }
 }
+
+
+/* Weather display */
+
+.current-weather-info {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.current-weather-icon {
+    font-size: 64px;
+    line-height: 1;
+}
+
+.forecast-day .forecast-icon {
+    line-height: 1.2;
+}
+
+.temperature span {
+    line-height: 1.1;
+}
+
+.temperature p {
+    line-height: 1.4;
+}
+
+.weather-detail span:last-child {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 650px) {
+    .current-weather-info {
+        gap: 15px;
+    }
+
+    .current-weather-icon {
+        font-size: 48px;
+    }
+}

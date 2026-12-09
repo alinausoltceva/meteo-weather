@@ -196,3 +196,53 @@ function processWeatherData(data) {
         forecast: forecast
     };
 }
+
+
+/* Current location detection */
+
+function getCurrentLocation() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error("Ваш браузер не поддерживает геолокацию"));
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                resolve({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                });
+            },
+
+            (error) => {
+                let message;
+
+                switch (error.code) {
+                    case error.PERMISSION_DENIED:
+                        message = "Доступ к местоположению запрещён";
+                        break;
+
+                    case error.POSITION_UNAVAILABLE:
+                        message = "Не удалось определить местоположение";
+                        break;
+
+                    case error.TIMEOUT:
+                        message = "Время ожидания геолокации истекло";
+                        break;
+
+                    default:
+                        message = "Произошла ошибка при определении местоположения";
+                }
+
+                reject(new Error(message));
+            },
+
+            {
+                enableHighAccuracy: false,
+                timeout: 10000,
+                maximumAge: 300000
+            }
+        );
+    });
+}

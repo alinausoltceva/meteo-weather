@@ -62,3 +62,137 @@ async function getWeatherForecast(latitude, longitude) {
         throw error;
     }
 }
+
+
+/* Weather codes */
+
+function getWeatherInfo(code) {
+    switch (code) {
+        case 0:
+            return { description: "Ясно", icon: "☀️" };
+
+        case 1:
+            return { description: "Преимущественно ясно", icon: "🌤️" };
+
+        case 2:
+            return { description: "Переменная облачность", icon: "⛅" };
+
+        case 3:
+            return { description: "Пасмурно", icon: "☁️" };
+
+        case 45:
+        case 48:
+            return { description: "Туман", icon: "🌫️" };
+
+        case 51:
+        case 53:
+        case 55:
+            return { description: "Морось", icon: "🌦️" };
+
+        case 56:
+        case 57:
+            return { description: "Ледяная морось", icon: "🌧️" };
+
+        case 61:
+        case 63:
+        case 65:
+            return { description: "Дождь", icon: "🌧️" };
+
+        case 66:
+        case 67:
+            return { description: "Ледяной дождь", icon: "🌧️" };
+
+        case 71:
+        case 73:
+        case 75:
+        case 77:
+            return { description: "Снег", icon: "❄️" };
+
+        case 80:
+        case 81:
+        case 82:
+            return { description: "Ливень", icon: "🌧️" };
+
+        case 85:
+        case 86:
+            return { description: "Снегопад", icon: "🌨️" };
+
+        case 95:
+        case 96:
+        case 99:
+            return { description: "Гроза", icon: "⛈️" };
+
+        default:
+            return { description: "Нет данных", icon: "—" };
+    }
+}
+
+
+/* Date formatting */
+
+function formatForecastDate(dateString) {
+    const [year, month, day] = dateString.split("-").map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+    return date.toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long"
+    });
+}
+
+
+/* Weather data processing */
+
+function processWeatherData(data) {
+    if (
+        !data ||
+        !data.current ||
+        !data.daily ||
+        !Array.isArray(data.daily.time) ||
+        !Array.isArray(data.daily.weather_code) ||
+        !Array.isArray(data.daily.temperature_2m_max) ||
+        !Array.isArray(data.daily.temperature_2m_min)
+    ) {
+        throw new Error("Некорректные данные о погоде");
+    }
+
+    const currentInfo = getWeatherInfo(data.current.weather_code);
+
+    const current = {
+        temperature: data.current.temperature_2m,
+        feelsLike: data.current.apparent_temperature,
+        windSpeed: data.current.wind_speed_10m,
+        weatherCode: data.current.weather_code,
+        description: currentInfo.description,
+        icon: currentInfo.icon
+    };
+
+    const forecast = data.daily.time.map((date, index) => {
+        const weatherInfo = getWeatherInfo(
+            data.daily.weather_code[index]
+        );
+
+        const dayLabels = [
+            "Сегодня",
+            "Завтра",
+            "Послезавтра"
+        ];
+
+        return {
+            date: date,
+            dateLabel: formatForecastDate(date),
+            dayLabel: dayLabels[index] || formatForecastDate(date),
+            temperatureMax: data.daily.temperature_2m_max[index],
+            temperatureMin: data.daily.temperature_2m_min[index],
+            weatherCode: data.daily.weather_code[index],
+            description: weatherInfo.description,
+            icon: weatherInfo.icon
+        };
+    });
+
+    return {
+        current: current,
+        forecast: forecast
+    };
+}

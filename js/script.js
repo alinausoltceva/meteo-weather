@@ -1,6 +1,7 @@
 /* Open-Meteo API */
 
 const WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast";
+const GEOCODING_API_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
 /* Get weather forecast by coordinates */
 
@@ -246,3 +247,171 @@ function getCurrentLocation() {
         );
     });
 }
+
+
+/* Manual city selection */
+
+/* Search for a city using Open-Meteo Geocoding API */
+
+async function searchCity(cityName) {
+    const params = new URLSearchParams({
+        name: cityName,
+        count: "1",
+        language: "ru",
+        format: "json"
+    });
+
+    const response = await fetch(`${GEOCODING_API_URL}?${params}`);
+
+    if (!response.ok) {
+        throw new Error("Не удалось выполнить поиск города");
+    }
+
+    const data = await response.json();
+
+    if (!data.results || data.results.length === 0) {
+        throw new Error("Город не найден. Проверьте название.");
+    }
+
+    const city = data.results[0];
+
+    return {
+        name: city.name,
+        country: city.country || "",
+        latitude: city.latitude,
+        longitude: city.longitude
+    };
+}
+
+
+/* Application initialization */
+
+let currentLocation = null;
+let currentWeather = null;
+
+const cityDialog = document.getElementById("city-dialog");
+const cityForm = document.getElementById("city-form");
+const cityInput = document.getElementById("city-input");
+const formError = document.getElementById("form-error");
+const closeDialogButton = document.getElementById("close-dialog-button");
+const cityNameElement = document.getElementById("city-name");
+
+
+/* Open the city selection dialog */
+
+function openCityDialog(message = "") {
+    formError.textContent = message;
+    cityInput.value = "";
+
+    if (!cityDialog.open) {
+        cityDialog.showModal();
+    }
+
+    cityInput.focus();
+}
+
+
+/* Load weather for the selected location */
+
+async function loadWeatherForLocation(location) {
+    try {
+        currentLocation = location;
+
+        const data = await getWeatherForecast(
+            location.latitude,
+            location.longitude
+        );
+
+        currentWeather = processWeatherData(data);
+
+        console.log("Выбранное местоположение:", currentLocation);
+        console.log("Обработанные погодные данные:", currentWeather);
+
+        if (cityNameElement) {
+            cityNameElement.textContent = location.name;
+        }
+
+    } catch (error) {
+        console.error("Не удалось загрузить погоду:", error);
+
+        if (cityDialog && !cityDialog.open) {
+            openCityDialog("Не удалось загрузить погоду. Выберите город вручную.");
+        } else {
+            formError.textContent = "Не удалось загрузить погоду. Попробуйте ещё раз.";
+        }
+    }
+}
+
+
+/* Handle manual city selection */
+
+cityForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const cityName = cityInput.value.trim();
+
+    if (!cityName) {
+        formError.textContent = "Введите название города";
+        return;
+    }
+
+    formError.textContent = "";
+
+    const submitButton = cityForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Поиск...";
+
+    try {
+        const city = await searchCity(cityName);
+
+        const location = {
+            name: city.country
+                ? `${city.name}, ${city.country}`
+                : city.name,
+            latitude: city.latitude,
+            longitude: city.longitude
+        };
+
+        cityDialog.close();
+
+        await loadWeatherForLocation(location);
+
+    } catch (error) {
+        formError.textContent = error.message;
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Выбрать город";
+    }
+});
+
+
+/* Close the dialog */
+
+closeDialogButton.addEventListener("click", () => {
+    cityDialog.close();
+});
+
+
+/* Start the application */
+
+async function initializeApp() {
+    try {
+        const coordinates = await getCurrentLocation();
+
+        await loadWeatherForLocation({
+            name: "Текущее местоположение",
+            latitude: coordinates.latitude,
+            longitude: coordinates.longitude
+        });
+
+    } catch (error) {
+        console.warn(error.message);
+
+        openCityDialog(
+            "Не удалось определить местоположение. Введите название города."
+        );
+    }
+}
+
+initializeApp();

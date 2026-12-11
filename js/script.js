@@ -488,6 +488,7 @@ const cityForm = document.getElementById("city-form");
 const cityInput = document.getElementById("city-input");
 const formError = document.getElementById("form-error");
 const closeDialogButton = document.getElementById("close-dialog-button");
+const refreshButton = document.getElementById("refresh-button");
 
 const cityNameElement = document.getElementById("city-name");
 const currentDateElement = document.getElementById("current-date");
@@ -658,6 +659,16 @@ addCityButton.addEventListener("click", () => {
 
 closeDialogButton.addEventListener("click", () => {
     cityDialog.close();
+});
+
+/* Refresh weather */
+
+refreshButton.addEventListener("click", async () => {
+    if (!activeCity) {
+        return;
+    }
+
+    await loadWeatherForLocation(activeCity);
 });
 
 

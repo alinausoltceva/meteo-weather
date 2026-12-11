@@ -317,6 +317,63 @@ function displayCitySuggestions(cities) {
     });
 }
 
+/* Multiple cities support */
+
+/* Display the list of cities */
+
+function renderCities() {
+    while (citiesListElement.firstChild) {
+        citiesListElement.removeChild(citiesListElement.firstChild);
+    }
+
+    cities.forEach(city => {
+        const listItem = document.createElement("li");
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.classList.add("city-button");
+        button.textContent = city.name;
+
+        if (activeCity === city) {
+            button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+            selectCity(city);
+        });
+
+        listItem.appendChild(button);
+        citiesListElement.appendChild(listItem);
+    });
+}
+
+
+/* Select a city */
+
+async function selectCity(city) {
+    activeCity = city;
+
+    renderCities();
+
+    await loadWeatherForLocation(city);
+}
+
+
+/* Add a city to the list */
+
+async function addCity(location) {
+    let city = cities.find(existingCity =>
+        existingCity.name.toLowerCase() === location.name.toLowerCase()
+    );
+
+    if (!city) {
+        city = location;
+        cities.push(city);
+    }
+
+    await selectCity(city);
+}
+
 function handleCityInput() {
     const cityName = cityInput.value.trim();
 
@@ -364,6 +421,8 @@ let currentWeather = null;
 let selectedCity = null;
 let autocompleteTimeout = null;
 let autocompleteRequestId = 0;
+let cities = [];
+let activeCity = null;
 
 const cityDialog = document.getElementById("city-dialog");
 const cityForm = document.getElementById("city-form");
@@ -380,7 +439,8 @@ const feelsLikeElement = document.getElementById("feels-like");
 const windSpeedElement = document.getElementById("wind-speed");
 const forecastListElement = document.getElementById("forecast-list");
 const citySuggestionsElement = document.getElementById("city-suggestions");
-
+const citiesListElement = document.getElementById("cities-list");
+const addCityButton = document.getElementById("add-city-button");
 
 /* Weather display */
 
@@ -459,6 +519,8 @@ function displayWeather(weather, location) {
 function openCityDialog(message = "") {
     formError.textContent = message;
     cityInput.value = "";
+    selectedCity = null;
+    clearCitySuggestions();
 
     if (!cityDialog.open) {
         cityDialog.showModal();
@@ -497,8 +559,6 @@ async function loadWeatherForLocation(location) {
 
 /* Handle city selection */
 
-/* Handle city selection */
-
 cityForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -520,13 +580,19 @@ cityForm.addEventListener("submit", async (event) => {
     selectedCity = null;
     clearCitySuggestions();
 
-    await loadWeatherForLocation(location);
+    await addCity(location);
 });
 
 
 /* Handle city input */
 
 cityInput.addEventListener("input", handleCityInput);
+
+/* Open dialog to add a city */
+
+addCityButton.addEventListener("click", () => {
+    openCityDialog();
+});
 
 
 /* Close dialog */
@@ -542,7 +608,7 @@ async function initializeApp() {
     try {
         const coordinates = await getCurrentLocation();
 
-        await loadWeatherForLocation({
+        await addCity({
             name: "Текущее местоположение",
             latitude: coordinates.latitude,
             longitude: coordinates.longitude

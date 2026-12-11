@@ -602,3 +602,41 @@ button {
         color: #777;
         font-size: 14px;
     }
+
+/* Multiple cities */
+
+#cities-list {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    #cities-list li {
+        margin: 0;
+    }
+
+    #cities-list .city-button {
+        width: 100%;
+        padding: 12px 15px;
+        border: none;
+        border-radius: 8px;
+        background-color: #f3f5f8;
+        color: #333;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+        #cities-list .city-button:hover {
+            background-color: #e2e8f0;
+        }
+
+        #cities-list .city-button.active {
+            background-color: #dce8f8;
+            color: #245a9c;
+            font-weight: 600;
+        }

@@ -251,12 +251,13 @@ function getCurrentLocation() {
 async function searchCity(cityName) {
     const params = new URLSearchParams({
         name: cityName,
-        count: "1",
+        count: "5",
         language: "ru",
         format: "json"
     });
 
-    const response = await fetch(`${GEOCODING_API_URL}?${params}`);
+    const url = `${GEOCODING_API_URL}?${params}`;
+    const response = await fetch(url);
 
     if (!response.ok) {
         throw new Error("Не удалось выполнить поиск города");
@@ -264,18 +265,95 @@ async function searchCity(cityName) {
 
     const data = await response.json();
 
-    if (!data.results || data.results.length === 0) {
-        throw new Error("Город не найден. Проверьте название.");
+    if (!data.results) {
+        return [];
     }
 
-    const city = data.results[0];
-
-    return {
+    return data.results.map(city => ({
         name: city.name,
-        country: city.country || "",
+        country: city.country,
         latitude: city.latitude,
         longitude: city.longitude
-    };
+    }));
+}
+
+function clearCitySuggestions() {
+    while (citySuggestionsElement.firstChild) {
+        citySuggestionsElement.removeChild(
+            citySuggestionsElement.firstChild
+        );
+    }
+}
+
+function displayCitySuggestions(cities) {
+    clearCitySuggestions();
+
+    if (cities.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "Город не найден";
+        item.classList.add("no-suggestions");
+
+        citySuggestionsElement.appendChild(item);
+        return;
+    }
+
+    cities.forEach(city => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = `${city.name}, ${city.country}`;
+
+        button.addEventListener("click", () => {
+            selectedCity = city;
+            cityInput.value = `${city.name}, ${city.country}`;
+
+            clearCitySuggestions();
+            formError.textContent = "";
+        });
+
+        item.appendChild(button);
+        citySuggestionsElement.appendChild(item);
+    });
+}
+
+function handleCityInput() {
+    const cityName = cityInput.value.trim();
+
+    selectedCity = null;
+    formError.textContent = "";
+
+    clearTimeout(autocompleteTimeout);
+    clearCitySuggestions();
+
+    if (cityName.length < 2) {
+        return;
+    }
+
+    autocompleteTimeout = setTimeout(async () => {
+        const requestId = ++autocompleteRequestId;
+
+        try {
+            const cities = await searchCity(cityName);
+
+            if (requestId !== autocompleteRequestId) {
+                return;
+            }
+
+            if (cityInput.value.trim() !== cityName) {
+                return;
+            }
+
+            displayCitySuggestions(cities);
+        } catch (error) {
+            if (requestId === autocompleteRequestId) {
+                formError.textContent =
+                    "Не удалось загрузить подсказки. Попробуйте ещё раз.";
+            }
+
+            console.error(error);
+        }
+    }, 300);
 }
 
 
@@ -283,6 +361,9 @@ async function searchCity(cityName) {
 
 let currentLocation = null;
 let currentWeather = null;
+let selectedCity = null;
+let autocompleteTimeout = null;
+let autocompleteRequestId = 0;
 
 const cityDialog = document.getElementById("city-dialog");
 const cityForm = document.getElementById("city-form");
@@ -298,6 +379,7 @@ const currentWeatherIconElement = document.getElementById("current-weather-icon"
 const feelsLikeElement = document.getElementById("feels-like");
 const windSpeedElement = document.getElementById("wind-speed");
 const forecastListElement = document.getElementById("forecast-list");
+const citySuggestionsElement = document.getElementById("city-suggestions");
 
 
 /* Weather display */
@@ -415,45 +497,36 @@ async function loadWeatherForLocation(location) {
 
 /* Handle city selection */
 
+/* Handle city selection */
+
 cityForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const cityName = cityInput.value.trim();
-
-    if (!cityName) {
-        formError.textContent = "Введите название города";
+    if (!selectedCity) {
+        formError.textContent =
+            "Выберите город из списка подсказок.";
         return;
     }
 
-    formError.textContent = "";
+    const location = {
+        name: `${selectedCity.name}, ${selectedCity.country}`,
+        latitude: selectedCity.latitude,
+        longitude: selectedCity.longitude
+    };
 
-    const submitButton = cityForm.querySelector('button[type="submit"]');
-    submitButton.disabled = true;
-    submitButton.textContent = "Поиск...";
+    cityDialog.close();
 
-    try {
-        const city = await searchCity(cityName);
+    cityForm.reset();
+    selectedCity = null;
+    clearCitySuggestions();
 
-        const location = {
-            name: city.country
-                ? `${city.name}, ${city.country}`
-                : city.name,
-            latitude: city.latitude,
-            longitude: city.longitude
-        };
-
-        cityDialog.close();
-
-        await loadWeatherForLocation(location);
-
-    } catch (error) {
-        formError.textContent = error.message;
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Выбрать город";
-    }
+    await loadWeatherForLocation(location);
 });
+
+
+/* Handle city input */
+
+cityInput.addEventListener("input", handleCityInput);
 
 
 /* Close dialog */

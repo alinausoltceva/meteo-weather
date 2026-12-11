@@ -3,6 +3,10 @@
 const WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING_API_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
+/* Local storage */
+
+const CITIES_STORAGE_KEY = "meteo-cities";
+
 /* Get weather forecast by coordinates */
 
 async function getWeatherForecast(latitude, longitude) {
@@ -347,6 +351,59 @@ function renderCities() {
     });
 }
 
+/* Save cities to local storage */
+
+function saveCities() {
+    const data = {
+        cities: cities,
+        activeCityName: activeCity ? activeCity.name : null
+    };
+
+    localStorage.setItem(
+        CITIES_STORAGE_KEY,
+        JSON.stringify(data)
+    );
+}
+
+
+/* Load cities from local storage */
+
+function loadSavedCities() {
+    const savedData = localStorage.getItem(CITIES_STORAGE_KEY);
+
+    if (!savedData) {
+        return null;
+    }
+
+    try {
+        const data = JSON.parse(savedData);
+
+        if (!data || !Array.isArray(data.cities)) {
+            return null;
+        }
+
+        const validCities = data.cities.filter(city =>
+            city &&
+            typeof city.name === "string" &&
+            Number.isFinite(city.latitude) &&
+            Number.isFinite(city.longitude)
+        );
+
+        if (validCities.length === 0) {
+            return null;
+        }
+
+        return {
+            cities: validCities,
+            activeCityName: data.activeCityName
+        };
+
+    } catch (error) {
+        console.error("Не удалось восстановить список городов:", error);
+        return null;
+    }
+}
+
 
 /* Select a city */
 
@@ -354,6 +411,8 @@ async function selectCity(city) {
     activeCity = city;
 
     renderCities();
+
+    saveCities();
 
     await loadWeatherForLocation(city);
 }
@@ -605,6 +664,22 @@ closeDialogButton.addEventListener("click", () => {
 /* Application initialization */
 
 async function initializeApp() {
+    const savedData = loadSavedCities();
+
+    if (savedData) {
+        cities = savedData.cities;
+
+        activeCity = cities.find(city =>
+            city.name === savedData.activeCityName
+        ) || cities[0];
+
+        renderCities();
+
+        await loadWeatherForLocation(activeCity);
+
+        return;
+    }
+
     try {
         const coordinates = await getCurrentLocation();
 
